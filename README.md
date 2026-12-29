@@ -3,17 +3,12 @@ This is a WEB API that works as a microservice within the Toposoid project.
 Toposoid is a knowledge base construction platform.(see [Toposoid　Root Project](https://github.com/toposoid/toposoid.git))
 This microservice provides a simple search API. Specifically, it supports text search and image search.
 
-[![Test And Build](https://github.com/toposoid/toposoid-easy-search-web/actions/workflows/action.yml/badge.svg)](https://github.com/toposoid/toposoid-easy-search-web/actions/workflows/action.yml)
-
-* Text Search
-<img width="1273"  src="https://github.com/toposoid/toposoid-easy-search-web/assets/82787843/4fac7590-7aa6-4bc1-a579-82521905eed6">
-* Image Search
-<img width="1166"  src="https://github.com/toposoid/toposoid-easy-search-web/assets/82787843/3624b455-7fb0-419e-bb4b-fd681b67d325">
+[![Test And Build](https://github.com/toposoid/toposoid-easy-search-web/actions/workflows/action-main.yml/badge.svg)](https://github.com/toposoid/toposoid-easy-search-web/actions/workflows/action-main.yml)
 
 
 ## Requirements
-* Docker version 20.10.x, or later
-* docker-compose version 1.22.x
+* Docker version 29.4.x, or later
+* docker-compose version 5.1.x
 * The following microservices must be running
   * toposoid/toposoid-sentence-parser-japanese-web
   * toposoid/toposoid-sentence-parser-english-web
@@ -34,7 +29,7 @@ This microservice provides a simple search API. Specifically, it supports text s
 
 ## Setup For Standalone
 ```bssh
-docker-compose up
+docker compose up
 ```
 * It takes more than 20 minutes to pull the Docker image for the first time.
 
