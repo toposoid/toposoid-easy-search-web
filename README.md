@@ -94,11 +94,22 @@ TOKEN=$(docker exec -i $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /t
 ```
 ```bash
 #Image Search
-TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-easy-search-web/ {print $1}') bash -c "cd /app/toposoid-easy-search-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
-    "url": "http://images.cocodataset.org/val2017/000000039769.jpg",
-    "lang": "ja_JP",
-    "similarityThreshold": 0.9,
-    "isUploaded": false
+TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-easy-search-web/ {print $1}') bash -c "cd /app/toposoid-easy-search-web && ./get_test_token.sh") && IMAGE_JSON=$(curl -X POST http://localhost:9024/upload   -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser","username":"guest","roleId":0,"csrfToken":"'$TOKEN'"}' -F "featureType=1"   -F "url=http://images.cocodataset.org/val2017/000000039769.jpg") && URL=$(echo "$IMAGE_JSON" | grep -o '"url": *"[^"]*"' | sed 's/"url": *"\([^"]*\)"/\1/') && FEATURE_ID=$(basename "$URL" .jpg) && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
+  "imageReference": {
+    "reference": {
+      "url": "'$URL'",
+      "surface": "",
+      "surfaceIndex": -1,
+      "isWholeSentence": false,
+      "originalUrlOrReference": "http://images.cocodataset.org/val2017/000000039769.jpg",
+      "metaInformations": []
+    },
+    "x": 0,
+    "y": 0,
+    "width": -1,
+    "height": -1
+  },
+  "similarityThreshold": 0.9
 }' http://localhost:9014/searchImage
 ```
 
@@ -146,7 +157,44 @@ TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /
 ```
 - Image Search
 ```json
-
+{
+  "analyzedEdges": [
+    {
+      "source": {
+        "id": "01a2c09c-3e33-7ca6-8738-457762a1f3a5",
+        "sentenceType": -1,
+        "sentence": "",
+        "similarity": 0.9999999,
+        "url": "http://toposoid-contents-admin-web:9012/contents/images/01a2c09c-3e33-7ca6-8738-457762a1f3a5.jpg"
+      },
+      "target": {
+        "id": "",
+        "sentenceType": -1,
+        "sentence": "",
+        "similarity": -1,
+        "url": ""
+      },
+      "value": ""
+    },
+    {
+      "source": {
+        "id": "01a2c09c-3e33-7ff8-8f6d-7ecf7977def8",
+        "sentenceType": 1,
+        "sentence": "猫が２匹います。",
+        "similarity": 0.9999999,
+        "url": ""
+      },
+      "target": {
+        "id": "",
+        "sentenceType": -1,
+        "sentence": "",
+        "similarity": -1,
+        "url": ""
+      },
+      "value": ""
+    }
+  ]
+}
 ```
 
 ## Note
