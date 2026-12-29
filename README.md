@@ -38,7 +38,7 @@ docker compose up
 # Please refer to the following for information on registering data to try searching.
 # ref. https://github.com/toposoid/toposoid-knowledge-register-web
 #for example
-curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
+TOKEN=$(docker exec -i $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-easy-search-web/ {print $1}') bash -c "cd /app/toposoid-easy-search-web && ./get_test_token.sh") && IMAGE_JSON=$(curl -X POST http://localhost:9024/upload   -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser","username":"guest","roleId":0,"csrfToken":"'$TOKEN'"}' -F "featureType=1"   -F "url=http://images.cocodataset.org/val2017/000000039769.jpg") && URL=$(echo "$IMAGE_JSON" | grep -o '"url": *"[^"]*"' | sed 's/"url": *"\([^"]*\)"/\1/') && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser", "username":"guest", "roleId":0, "csrfToken":"'$TOKEN'"}' -d '{
     "premiseList": [],
     "premiseLogicRelation": [],
     "claimList": [
@@ -51,39 +51,102 @@ curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STAT
                 "id": "",
                 "imageReference": {
                     "reference": {
-                        "url": "",
+                        "url": "'$URL'",
                         "surface": "猫が",
                         "surfaceIndex": 0,
-                        "isWholeSentence": true,
-                        "originalUrlOrReference": "http://images.cocodataset.org/val2017/000000039769.jpg"},
+                        "isWholeSentence": false,
+                        "originalUrlOrReference": "http://images.cocodataset.org/val2017/000000039769.jpg",
+			"metaInformations": []
+			},
                     "x": 0,
                     "y": 0,
-                    "width": 0,
-                    "height": 0
+                    "width": -1,
+                    "height": -1
                 }
-            }]
+            }],
+            "knowledgeForTables": [],
+            "knowledgeForDocument": {
+              "id": "",
+              "filename": "",
+              "url": "",
+              "titleOfTopPage": ""
+            },
+            "documentPageReference": {
+              "pageNo": -1,
+              "references": [],
+              "tableOfContents": [],
+              "headlines": []                
+            }
         }
     ],
     "claimLogicRelation": [
     ]
-}' http://localhost:9004/analyzeKnowledgeTree
-
-
+}' http://localhost:9002/registerForManual
+```
+```bash
 #Text Search
-curl -X POST -H "Content-Type: application/json" -d '{
+TOKEN=$(docker exec -i $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-easy-search-web/ {print $1}') bash -c "cd /app/toposoid-easy-search-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"ossuser","username":"guest","roleId":0,"csrfToken":"'$TOKEN'"}' -d '{
     "sentence":"猫",
     "lang":"ja_JP",
     "similarityThreshold":0.85
 }
-' http://localhost:9004/analyzeKnowledgeTree
-
+' http://localhost:9014/searchSentence
+```
+```bash
 #Image Search
-curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
+TOKEN=$(docker exec -it $(docker ps --format '{{.ID}}\t{{.Image}}' | awk '$2 ~ /toposoid-easy-search-web/ {print $1}') bash -c "cd /app/toposoid-easy-search-web && ./get_test_token.sh") && curl -X POST -H "Content-Type: application/json" -H 'X_TOPOSOID_TRANSVERSAL_STATE: {"userId":"test-user", "username":"guest", "roleId":0, "csrfToken":""}' -d '{
     "url": "http://images.cocodataset.org/val2017/000000039769.jpg",
     "lang": "ja_JP",
     "similarityThreshold": 0.9,
     "isUploaded": false
-}' http://localhost:9004/analyze
+}' http://localhost:9014/searchImage
+```
+
+## Output
+- Text Search
+```json
+{
+  "analyzedEdges": [
+    {
+      "source": {
+        "id": "01a2c04f-7831-7fcc-baea-fdc881350e8c",
+        "sentenceType": -1,
+        "sentence": "",
+        "similarity": 0.90696126,
+        "url": "http://toposoid-contents-admin-web:9012/contents/images/01a2c04f-7831-7fcc-baea-fdc881350e8c.jpg"
+      },
+      "target": {
+        "id": "",
+        "sentenceType": -1,
+        "sentence": "",
+        "similarity": -1,
+        "url": ""
+      },
+      "value": ""
+    },
+    {
+      "source": {
+        "id": "01a2c04f-7831-7f13-9acf-8e341bb2eeb6",
+        "sentenceType": 1,
+        "sentence": "猫が２匹います。",
+        "similarity": 0.90696126,
+        "url": ""
+      },
+      "target": {
+        "id": "",
+        "sentenceType": -1,
+        "sentence": "",
+        "similarity": -1,
+        "url": ""
+      },
+      "value": ""
+    }
+  ]
+}
+```
+- Image Search
+```json
+
 ```
 
 ## Note

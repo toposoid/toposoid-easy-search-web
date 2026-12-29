@@ -489,6 +489,8 @@ services:
       - TOPOSOID_CONTENTS_ADMIN_PORT=9012      
       - TOPOSOID_FILESCAN_HOST=clamav   
       - TOPOSOID_FILESCAN_PORT=3310
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015      
     ports:
       - 9024:9024
     depends_on:
@@ -502,3 +504,4 @@ services:
 
 volumes:
   keyshare:
+
